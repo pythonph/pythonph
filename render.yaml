@@ -13,6 +13,8 @@ services:
     buildCommand: "./deploy/build.sh"
     startCommand: "./deploy/start.sh"
     envVars:
+      - key: MIGRATE_IN_BUILD
+        value: "1"
       - key: DJANGO_SETTINGS_MODULE
         value: "config.settings"
       - key: PYTHON_VERSION

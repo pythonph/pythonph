@@ -1,0 +1,94 @@
+name: pythonph
+region: sgp
+
+databases:
+  - name: pythonph-db
+    engine: PG
+    version: "16"
+    production: false
+
+services:
+  - name: pythonph-server
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    http_port: 8080
+    build_command: ./deploy/build.sh
+    run_command: ./deploy/start.sh
+    github:
+      repo: pythonph/pythonph
+      branch: main
+      deploy_on_push: true
+    envs:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings
+        scope: BUILD_TIME
+      - key: PYTHON_VERSION
+        value: "3.13"
+        scope: BUILD_TIME
+      - key: APP_ENV
+        value: production
+        scope: RUN_AND_BUILD_TIME
+      - key: DEBUG
+        value: "False"
+        scope: RUN_AND_BUILD_TIME
+      - key: DATABASE_URL
+        value: ${pythonph-db.DATABASE_URL}
+        scope: RUN_AND_BUILD_TIME
+      - key: SECRET_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: BASE_URL
+        value: https://python.ph
+        scope: RUN_TIME
+      - key: SENTRY_DSN
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: R2_ACCOUNT_ID
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: R2_ACCESS_KEY_ID
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: R2_SECRET_ACCESS_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: R2_BUCKET_NAME
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: R2_PUBLIC_URL
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+
+jobs:
+  # Migrations run before the service swaps; failure aborts the deploy.
+  # DATABASE_URL is runtime-scoped: build containers are not guaranteed
+  # DB access, so migrations must not run in build_command.
+  - name: pythonph-migrate
+    kind: PRE_DEPLOY
+    instance_size_slug: basic-xxs
+    build_command: pip install -r requirements.txt
+    run_command: ./deploy/migrate.sh
+    github:
+      repo: pythonph/pythonph
+      branch: main
+      deploy_on_push: true
+    envs:
+      - key: PYTHON_VERSION
+        value: "3.13"
+        scope: BUILD_TIME
+      - key: APP_ENV
+        value: production
+        scope: RUN_TIME
+      - key: DEBUG
+        value: "False"
+        scope: RUN_TIME
+      - key: DATABASE_URL
+        value: ${pythonph-db.DATABASE_URL}
+        scope: RUN_TIME

@@ -1,4 +1,4 @@
-import re
+import urllib.parse
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,9 +47,15 @@ class Settings(BaseSettings):
         ]
 
     def get_db_config(self):
-        regex = r"postgresql://(.*?):(.*?)@(.*?)/(.*)"
-        user, pwd, host, name = re.match(regex, self.DATABASE_URL).groups()
-        return {"NAME": name, "HOST": host, "USER": user, "PASSWORD": pwd, "PORT": 5432}
+        url = urllib.parse.urlparse(self.DATABASE_URL)
+        return {
+            "NAME": urllib.parse.unquote(url.path.lstrip("/")),
+            "HOST": url.hostname,
+            "USER": urllib.parse.unquote(url.username or ""),
+            "PASSWORD": urllib.parse.unquote(url.password or ""),
+            "PORT": url.port or 5432,
+            "OPTIONS": dict(urllib.parse.parse_qsl(url.query)),
+        }
 
     def use_r2(self) -> bool:
         """Return True when all required Cloudflare R2 credentials are set."""

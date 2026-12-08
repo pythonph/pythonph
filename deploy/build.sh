@@ -1,28 +1,19 @@
 #!/bin/bash
 
-# Render build script for pythonph
-# Runs on each deploy to set up the environment
+set -euo pipefail
 
-# Upgrade pip and install UV
-pip install --upgrade pip
-pip install uv
+pip install -r requirements.txt
 
-# Install dependencies
-echo "Installing dependencies..."
-uv sync
+if [ "${MIGRATE_IN_BUILD:-}" = "1" ]; then
+    echo "Applying database migrations..."
+    python manage.py migrate --noinput
 
-# Apply database migrations
-echo "Applying database migrations..."
-uv run manage.py migrate --noinput
+    echo "Creating cache table..."
+    python manage.py createcachetable
+fi
 
-# Create cache table
-echo "Creating cache table..."
-uv run manage.py createcachetable
-
-# Build Tailwind CSS
 echo "Building Tailwind CSS..."
-uv run manage.py tailwind build
+python manage.py tailwind build
 
-# Collect static files
 echo "Collecting static files..."
-uv run manage.py collectstatic --noinput
+python manage.py collectstatic --noinput

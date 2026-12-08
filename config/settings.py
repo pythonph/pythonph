@@ -175,7 +175,7 @@ if settings.APP_ENV == "development":
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql_psycopg2",
+            "ENGINE": "django.db.backends.postgresql",
             "DISABLE_SERVER_SIDE_CURSORS": True,
             **settings.get_db_config(),
         }
