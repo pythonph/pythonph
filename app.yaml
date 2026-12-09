@@ -70,10 +70,11 @@ jobs:
   # Migrations run before the service swaps; failure aborts the deploy.
   # DATABASE_URL is runtime-scoped: build containers are not guaranteed
   # DB access, so migrations must not run in build_command.
-  - name: pythonph-migrate
+    name: pythonph-migrate
     kind: PRE_DEPLOY
     instance_size_slug: basic-xxs
-    build_command: pip install -r requirements.txt
+    # Deps come from the Python buildpack; no explicit build_command
+    # (plain `pip` is not on PATH in job builds).
     run_command: ./deploy/migrate.sh
     github:
       repo: pythonph/pythonph
