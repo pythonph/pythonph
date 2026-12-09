@@ -2,10 +2,13 @@ name: pythonph
 region: sgp
 
 databases:
+  # Existing managed cluster (doctl databases create), production tier.
+  # App Platform injects ${pythonph-db.DATABASE_URL} from it.
   - name: pythonph-db
     engine: PG
     version: "16"
-    production: false
+    production: true
+    cluster_name: pythonph-db
 
 services:
   - name: pythonph-server
@@ -30,6 +33,10 @@ services:
         scope: RUN_AND_BUILD_TIME
       - key: DEBUG
         value: "False"
+        scope: RUN_AND_BUILD_TIME
+      # Any host: ingress domain now, python.ph once DNS is attached.
+      - key: ALLOWED_HOSTS
+        value: "*"
         scope: RUN_AND_BUILD_TIME
       - key: DATABASE_URL
         value: ${pythonph-db.DATABASE_URL}
