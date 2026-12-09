@@ -2,7 +2,7 @@
 
 # Pre-deploy job (app.yaml: kind: PRE_DEPLOY). Runs migrations before the
 # web service starts; a failure aborts the deploy and the previous version
-# keeps serving. Dependencies are installed by the job's build_command.
+# keeps serving. Dependencies come from the job's Python buildpack install.
 
 set -euo pipefail
 
