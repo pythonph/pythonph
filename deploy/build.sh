@@ -1,8 +1,9 @@
 #!/bin/bash
 
-set -euo pipefail
+# Dependencies are installed by the App Platform Python buildpack
+# from uv.lock (repo must contain only one package-manager file).
 
-pip install -r requirements.txt
+set -euo pipefail
 
 if [ "${MIGRATE_IN_BUILD:-}" = "1" ]; then
     echo "Applying database migrations..."

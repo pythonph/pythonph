@@ -166,9 +166,9 @@ doctl apps update <app-id> --spec app.yaml
 ```
 
 Or in the dashboard: **Create App → GitHub → pythonph/pythonph**, then fill in
-the secret env vars (SECRET_KEY, SENTRY_DSN, R2_*). On every deploy,
-`deploy/build.sh` installs `requirements.txt`, builds Tailwind CSS, and
-collects static files.
+the secret env vars (SECRET_KEY, SENTRY_DSN, R2_*). On every deploy, the
+App Platform Python buildpack installs dependencies from `uv.lock`, then
+`deploy/build.sh` builds Tailwind CSS and collects static files.
 
 Migrations run before the new version serves, per platform:
 
@@ -183,8 +183,6 @@ The app serves static files with WhiteNoise and binds to `$PORT`
 (`deploy/start.sh`, gunicorn). Uploaded media needs the Cloudflare R2
 credentials — the App Platform filesystem is ephemeral.
 
-After dependency changes regenerate the lockfile-derived pins:
-
-```bash
-uv export --no-dev --no-hashes -o requirements.txt && git add requirements.txt
-```
+Dependency changes only need `uv lock` / `uv add` — the buildpack reads
+`uv.lock` directly. (Do not add a `requirements.txt`: App Platform refuses
+to build with two package-manager files present.)
