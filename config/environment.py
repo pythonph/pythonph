@@ -1,7 +1,8 @@
 import urllib.parse
+from typing import Annotated
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 LOCAL_POSTGRES_URL = "postgres://postgres:postgres@localhost"
 
@@ -11,9 +12,23 @@ class Settings(BaseSettings):
     BASE_URL: str = Field(default="http://localhost:8000")
     SECRET_KEY: str = Field(default="django-insecure-pythonph-dev-key-change-in-production")
     DEBUG: bool = Field(default=True)
-    ALLOWED_HOSTS: list[str] = Field(default=[])
+    # NoDecode: env values may be JSON, CSV, or bare ("*") — parsed below.
+    ALLOWED_HOSTS: Annotated[list[str], NoDecode] = Field(default=[])
     DATABASE_URL: str = Field(default=LOCAL_POSTGRES_URL)
-    TRUSTED_ORIGINS: list[str] = Field(default=[])
+    TRUSTED_ORIGINS: Annotated[list[str], NoDecode] = Field(default=[])
+
+    @field_validator("ALLOWED_HOSTS", "TRUSTED_ORIGINS", mode="before")
+    @classmethod
+    def _parse_host_list(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if value.startswith("["):
+                import json
+
+                return json.loads(value)
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
     SENTRY_DSN: str = Field(default="")
 
     # Cloudflare R2 (S3-compatible) media storage. Leave empty to fall back
