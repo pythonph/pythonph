@@ -242,7 +242,9 @@ class SponsorSectionTests(TestCase):
         self.make_sponsor("Minor One", tier="minor")
         self.make_sponsor("Major One", tier="major")
         html = self.get_homepage()
+        self.assertIn("Our Sponsors", html)
         self.assertIn("Yearlong Sponsors", html)
+        self.assertEqual(html.count("Visit website"), 2)
         self.assertIn(
             "Thank you to our sponsors for supporting our community initiatives throughout the year.",
             html,
