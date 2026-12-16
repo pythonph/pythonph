@@ -6,8 +6,8 @@ from tinymce.widgets import AdminTinyMCE
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 from unfold.contrib.import_export.forms import ExportForm, ImportForm
 
-from .models import Section, SiteSettings
-from .resources import SectionResource
+from .models import Section, SiteSettings, Sponsor
+from .resources import SectionResource, SponsorResource
 
 
 class IsArchivedListFilter(admin.SimpleListFilter):
@@ -59,3 +59,17 @@ class SiteSettingsAdmin(UnfoldModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Sponsor)
+class SponsorAdmin(UnfoldModelAdmin, ImportExportModelAdmin):
+    resource_class = SponsorResource
+    import_form_class = ImportForm
+    export_form_class = ExportForm
+    search_fields = ("name", "description")
+    list_display = ("name", "tier", "order", "is_active")
+    list_filter = (IsArchivedListFilter, "tier", "is_active")
+    list_editable = ("order", "is_active")
+
+    def get_queryset(self, request):
+        return Sponsor.all_objects.all()

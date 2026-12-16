@@ -1,0 +1,76 @@
+{% if major_sponsors or minor_sponsors %}
+<section id="sponsors" class="bg-white text-blue">
+  <div class="mx-auto max-w-6xl px-4 py-20 lg:py-28">
+    <div class="mx-auto max-w-3xl text-center">
+      <h2 class="font-montserrat text-3xl font-semibold tracking-tight sm:text-4xl" data-aos="py-slide">
+        Yearlong Sponsors
+      </h2>
+      <p class="mt-6 text-lg leading-relaxed text-blue/70" data-aos="py-slide" data-aos-delay="100">
+        Thank you to our sponsors for supporting our community initiatives throughout the year.
+      </p>
+    </div>
+
+    {% if major_sponsors %}
+    <div class="mt-14">
+      <h3 class="text-center font-montserrat text-xl font-semibold" data-aos="py-slide">
+        Major Sponsors
+      </h3>
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {% for sponsor in major_sponsors %}
+        <a href="{{ sponsor.website_url }}" target="_blank" rel="noopener"
+           aria-label="Visit {{ sponsor.name }} website (opens in a new tab)"
+           class="group flex flex-col rounded-2xl border border-blue/10 bg-white p-8 no-underline shadow-[0_2px_16px_-6px_rgba(16,28,66,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-yellow-1/60 hover:shadow-[0_18px_40px_-14px_rgba(16,28,66,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-1 focus-visible:ring-offset-2"
+           data-aos="py-slide" data-aos-delay="{{ forloop.counter0 }}00">
+          {% if sponsor.logo %}
+          <div class="flex h-24 items-center justify-center">
+            <img src="{{ sponsor.logo.url }}" alt="" loading="lazy" decoding="async"
+                 class="max-h-full w-auto max-w-full object-contain">
+          </div>
+          {% endif %}
+          <h4 class="mt-5 font-montserrat text-lg font-semibold">{{ sponsor.name }}</h4>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-blue/70">{{ sponsor.description }}</p>
+          <span class="mt-4 inline-flex items-center gap-1.5 font-montserrat text-xs font-semibold uppercase tracking-wide text-blue/50 transition-colors group-hover:text-blue-1">
+            Visit website
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if minor_sponsors %}
+    <div class="mt-12">
+      <h3 class="text-center font-montserrat text-xl font-semibold" data-aos="py-slide">
+        Minor Sponsors
+      </h3>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for sponsor in minor_sponsors %}
+        <a href="{{ sponsor.website_url }}" target="_blank" rel="noopener"
+           aria-label="Visit {{ sponsor.name }} website (opens in a new tab)"
+           class="group flex flex-col rounded-2xl border border-blue/10 bg-white p-6 no-underline shadow-[0_2px_16px_-6px_rgba(16,28,66,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-yellow-1/60 hover:shadow-[0_18px_40px_-14px_rgba(16,28,66,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-1 focus-visible:ring-offset-2"
+           data-aos="py-slide" data-aos-delay="{{ forloop.counter0 }}00">
+          {% if sponsor.logo %}
+          <div class="flex h-16 items-center justify-center">
+            <img src="{{ sponsor.logo.url }}" alt="" loading="lazy" decoding="async"
+                 class="max-h-full w-auto max-w-full object-contain">
+          </div>
+          {% endif %}
+          <h4 class="mt-4 font-montserrat text-base font-semibold">{{ sponsor.name }}</h4>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-blue/70">{{ sponsor.description }}</p>
+          <span class="mt-4 inline-flex items-center gap-1.5 font-montserrat text-xs font-semibold uppercase tracking-wide text-blue/50 transition-colors group-hover:text-blue-1">
+            Visit website
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from .backends import EmailBackend
 from .forms import CustomUserCreationForm, LoginForm
-from .models import SiteSettings
+from .models import SiteSettings, Sponsor
 
 User = get_user_model()
 
@@ -219,3 +219,96 @@ class SiteSettingsAuthTests(TestCase):
         response = self.client.get(reverse("landing:landing"))
         self.assertContains(response, 'href="/login/"')
         self.assertContains(response, 'href="/register"')
+
+
+class SponsorSectionTests(TestCase):
+    def make_sponsor(self, name, tier="major", order=0, is_active=True):
+        return Sponsor.objects.create(
+            name=name,
+            logo=f"sponsors/logos/{name.lower().replace(' ', '-')}.png",
+            description=f"About {name}.",
+            website_url=f"https://{name.lower().replace(' ', '')}.example.com/",
+            tier=tier,
+            order=order,
+            is_active=is_active,
+        )
+
+    def get_homepage(self):
+        response = self.client.get(reverse("landing:landing"))
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_active_sponsors_render_grouped_between_events_and_people(self):
+        self.make_sponsor("Minor One", tier="minor")
+        self.make_sponsor("Major One", tier="major")
+        html = self.get_homepage()
+        self.assertIn("Yearlong Sponsors", html)
+        self.assertIn(
+            "Thank you to our sponsors for supporting our community initiatives throughout the year.",
+            html,
+        )
+        for text in (
+            "Major One",
+            "About Major One.",
+            "https://majorone.example.com/",
+            "/media/sponsors/logos/major-one.png",
+            "Minor One",
+        ):
+            self.assertIn(text, html)
+        self.assertLess(html.index("Featured Events"), html.index("Yearlong Sponsors"))
+        self.assertLess(html.index("Yearlong Sponsors"), html.index("The People Behind PythonPH"))
+        self.assertLess(html.index("Major Sponsors"), html.index("Minor Sponsors"))
+
+    def test_within_tier_order_then_name(self):
+        self.make_sponsor("Zulu Major", order=1)
+        self.make_sponsor("Alpha Major", order=1)
+        self.make_sponsor("First Major", order=0)
+        html = self.get_homepage()
+        self.assertLess(html.index("First Major"), html.index("Alpha Major"))
+        self.assertLess(html.index("Alpha Major"), html.index("Zulu Major"))
+
+    def test_no_sponsors_hides_section(self):
+        html = self.get_homepage()
+        self.assertNotIn("Yearlong Sponsors", html)
+        self.assertNotIn("Thank you to our sponsors", html)
+
+    def test_inactive_and_removed_sponsors_are_hidden(self):
+        self.make_sponsor("Hidden Inactive", is_active=False)
+        removed = self.make_sponsor("Hidden Removed")
+        removed.delete()
+        html = self.get_homepage()
+        self.assertNotIn("Yearlong Sponsors", html)
+        self.assertNotIn("Hidden Inactive", html)
+        self.assertNotIn("Hidden Removed", html)
+
+    def test_empty_tier_is_hidden(self):
+        self.make_sponsor("Only Minor", tier="minor")
+        html = self.get_homepage()
+        self.assertIn("Minor Sponsors", html)
+        self.assertNotIn("Major Sponsors", html)
+
+    def test_major_only_hides_minor_tier(self):
+        self.make_sponsor("Only Major", tier="major")
+        html = self.get_homepage()
+        self.assertIn("Major Sponsors", html)
+        self.assertNotIn("Minor Sponsors", html)
+
+    def test_sponsor_defaults_and_invalid_tier(self):
+        sponsor = Sponsor(
+            name="Defaults", logo="sponsors/logos/d.png", description="d", website_url="https://example.com/"
+        )
+        self.assertEqual(sponsor.tier, "minor")
+        self.assertTrue(sponsor.is_active)
+        self.assertEqual(sponsor.order, 0)
+        sponsor.tier = "platinum"
+        with self.assertRaises(Exception):
+            sponsor.full_clean()
+
+    def test_admin_changelist_and_add_page(self):
+        admin_user = User.objects.create_superuser(
+            username="admin", email="admin@example.com", password="test-pass-12345"
+        )
+        self.client.force_login(admin_user)
+        for url_name in ("admin:landing_sponsor_changelist", "admin:landing_sponsor_add"):
+            response = self.client.get(reverse(url_name))
+            self.assertEqual(response.status_code, 200, url_name)
