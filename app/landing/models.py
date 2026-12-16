@@ -34,3 +34,21 @@ class Section(SoftDeletableModel):
 
     class Meta(object):
         ordering = ["order"]
+
+
+class Sponsor(SoftDeletableModel):
+    TIER_CHOICES = [("major", "Major"), ("minor", "Minor")]
+
+    name = models.CharField(max_length=255, verbose_name="company name")
+    logo = models.ImageField(upload_to="sponsors/logos/", verbose_name="company logo")
+    description = models.TextField(verbose_name="company description")
+    website_url = models.URLField()
+    tier = models.CharField(max_length=20, choices=TIER_CHOICES, default="minor", verbose_name="sponsorship tier")
+    order = models.PositiveIntegerField(default=0, verbose_name="display order")
+    is_active = models.BooleanField(default=True, verbose_name="active")
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        ordering = ["order", "name"]
