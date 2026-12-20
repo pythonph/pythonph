@@ -175,7 +175,7 @@ if settings.APP_ENV == "development":
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql_psycopg2",
+            "ENGINE": "django.db.backends.postgresql",
             "DISABLE_SERVER_SIDE_CURSORS": True,
             **settings.get_db_config(),
         }
@@ -452,5 +452,23 @@ UNFOLD = {
                 ],
             },
         ],
+    },
+}
+
+# Surface errors on stdout (gunicorn logs) in production; Django's default
+# DEBUG=False handler is email-only, which hides 500 tracebacks on PaaS.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
     },
 }

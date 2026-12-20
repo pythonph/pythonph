@@ -16,7 +16,7 @@ and DaisyUI.
 | Editor/Rich Text | TinyMCE (django-tinymce)                                                                        |
 | Task Runner      | GNU Make + uv                                                                                   |
 | Linting          | Ruff, pre-commit                                                                                |
-| Deploy           | Render (via `deploy/build.sh` + `deploy/start.sh`)                                              |
+| Deploy           | DigitalOcean App Platform / Render (`app.yaml`, `render.yaml`, `deploy/`)                       |
 
 ## Apps
 
@@ -157,7 +157,32 @@ Setup steps:
 
 ## Deployment
 
-Deployed on [Render](https://render.com/). See `render.yaml` for service
-configuration. The build process:
+Deployed on [DigitalOcean App Platform](https://www.digitalocean.com/products/app-platform).
+See `app.yaml` for the app spec; deploy with:
 
-1. Install dependencies with `uv sync`
+```bash
+doctl apps create --spec app.yaml     # first deploy
+doctl apps update <app-id> --spec app.yaml
+```
+
+Or in the dashboard: **Create App → GitHub → pythonph/pythonph**, then fill in
+the secret env vars (SECRET_KEY, SENTRY_DSN, R2_*). On every deploy, the
+App Platform Python buildpack installs dependencies from `uv.lock`, then
+`deploy/build.sh` builds Tailwind CSS and collects static files.
+
+Migrations run before the new version serves, per platform:
+
+- **DigitalOcean**: `pythonph-migrate` pre-deploy job (`app.yaml`,
+  `deploy/migrate.sh`) — a failed migration aborts the deploy.
+- **Render**: `MIGRATE_IN_BUILD=1` in `render.yaml` runs migrations during
+  the build (the free plan has no pre-deploy command); a failed migration
+  fails the build, which also aborts the deploy. On a paid plan you can
+  switch to `preDeployCommand: "./deploy/migrate.sh"` instead.
+
+The app serves static files with WhiteNoise and binds to `$PORT`
+(`deploy/start.sh`, gunicorn). Uploaded media needs the Cloudflare R2
+credentials — the App Platform filesystem is ephemeral.
+
+Dependency changes only need `uv lock` / `uv add` — the buildpack reads
+`uv.lock` directly. (Do not add a `requirements.txt`: App Platform refuses
+to build with two package-manager files present.)

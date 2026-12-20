@@ -1,7 +1,8 @@
-import re
+import urllib.parse
+from typing import Annotated
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 LOCAL_POSTGRES_URL = "postgres://postgres:postgres@localhost"
 
@@ -11,9 +12,23 @@ class Settings(BaseSettings):
     BASE_URL: str = Field(default="http://localhost:8000")
     SECRET_KEY: str = Field(default="django-insecure-pythonph-dev-key-change-in-production")
     DEBUG: bool = Field(default=True)
-    ALLOWED_HOSTS: list[str] = Field(default=[])
+    # NoDecode: env values may be JSON, CSV, or bare ("*") — parsed below.
+    ALLOWED_HOSTS: Annotated[list[str], NoDecode] = Field(default=[])
     DATABASE_URL: str = Field(default=LOCAL_POSTGRES_URL)
-    TRUSTED_ORIGINS: list[str] = Field(default=[])
+    TRUSTED_ORIGINS: Annotated[list[str], NoDecode] = Field(default=[])
+
+    @field_validator("ALLOWED_HOSTS", "TRUSTED_ORIGINS", mode="before")
+    @classmethod
+    def _parse_host_list(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            if value.startswith("["):
+                import json
+
+                return json.loads(value)
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
     SENTRY_DSN: str = Field(default="")
 
     # Cloudflare R2 (S3-compatible) media storage. Leave empty to fall back
@@ -47,9 +62,15 @@ class Settings(BaseSettings):
         ]
 
     def get_db_config(self):
-        regex = r"postgresql://(.*?):(.*?)@(.*?)/(.*)"
-        user, pwd, host, name = re.match(regex, self.DATABASE_URL).groups()
-        return {"NAME": name, "HOST": host, "USER": user, "PASSWORD": pwd, "PORT": 5432}
+        url = urllib.parse.urlparse(self.DATABASE_URL)
+        return {
+            "NAME": urllib.parse.unquote(url.path.lstrip("/")),
+            "HOST": url.hostname,
+            "USER": urllib.parse.unquote(url.username or ""),
+            "PASSWORD": urllib.parse.unquote(url.password or ""),
+            "PORT": url.port or 5432,
+            "OPTIONS": dict(urllib.parse.parse_qsl(url.query)),
+        }
 
     def use_r2(self) -> bool:
         """Return True when all required Cloudflare R2 credentials are set."""
