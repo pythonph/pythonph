@@ -1,7 +1,7 @@
 from django.shortcuts import render
 
 from app.events.models import Event
-from app.landing.models import Section, SiteSettings
+from app.landing.models import Section, SiteSettings, Sponsor
 from app.organisation.models import Commitee, Volunteer
 
 
@@ -20,11 +20,16 @@ def index(request):
 
     latest_events = Event.available_objects.filter(parent__isnull=True)[:4]
 
+    major_sponsors = Sponsor.available_objects.filter(is_active=True, tier="major")
+    minor_sponsors = Sponsor.available_objects.filter(is_active=True, tier="minor")
+
     context = {
         "core_committees": core_committees,
         "board_of_trustees": board_of_trustees,
         "directors": directors,
         "latest_events": latest_events,
+        "major_sponsors": major_sponsors,
+        "minor_sponsors": minor_sponsors,
     }
 
     # Add each landing-page section as a named context variable so

@@ -405,6 +405,11 @@ UNFOLD = {
                         "icon": "event",
                         "link": reverse_lazy("admin:events_event_changelist"),
                     },
+                    {
+                        "title": _("Sponsors"),
+                        "icon": "handshake",
+                        "link": reverse_lazy("admin:landing_sponsor_changelist"),
+                    },
                 ],
             },
             {
